@@ -1,0 +1,27 @@
+services:
+  stokvel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stokvel-vault
+    ports:
+      - "0.0.0.0:${SV_HOST_PORT:-8000}:8000"
+    volumes:
+      # Keep existing accounts/sessions/group metadata across restarts and rebuilds.
+      - ./data:/app/data
+      # Changes in VS Code apply to the running container (Python auto-reloads).
+      - ./backend:/app/backend:ro
+      - ./frontend:/app/frontend:ro
+    environment:
+      SV_DATA_DIR: /app/data
+      SV_COOKIE_SECURE: "0" # localhost HTTP only; enable secure cookies when publicly deployed over HTTPS
+      FUJI_RPC: https://api.avax-test.network/ext/bc/C/rpc
+      FUJI_CONTRACT_ADDRESS: ${FUJI_CONTRACT_ADDRESS:-}
+      FUJI_V2_CONTRACT_ADDRESS: ${FUJI_V2_CONTRACT_ADDRESS:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
