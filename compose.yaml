@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
     container_name: stokvel-vault
     ports:
-      - "0.0.0.0:${SV_HOST_PORT:-8000}:8000"
+      - "127.0.0.1:${SV_HOST_PORT:-8000}:8000"
     volumes:
       # Keep existing accounts/sessions/group metadata across restarts and rebuilds.
       - ./data:/app/data
